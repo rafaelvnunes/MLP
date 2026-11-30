@@ -145,6 +145,7 @@ def cross_validate(model, x, y, k=5, epochs=100, patience=20, momentum_coeff=0.0
 	indices = np.arange(len(x))
 	# Reparte os indices em k dobras
 	folds = np.array_split(indices, k)
+	fold = 0
 	# Itera os indices das dobras
 	for fold_idx in folds:
 		# Reinicia o modelo para sua arquitetura inicial fazendo uma cópia do modelo base
@@ -165,8 +166,9 @@ def cross_validate(model, x, y, k=5, epochs=100, patience=20, momentum_coeff=0.0
 		train_time = time.perf_counter() - start
 
 		# Guarda o resultado da dobra atual em uma lista para comparar ao final
+		fold += 1
 		results.append({
-			'fold': fold_idx + 1,
+			'fold': fold,
 			'accuracy': accuracy(fold_model, x_val, y_val),
 			'loss': fold_model.loss_function(x_val, y_val),
 			'train_time': train_time
@@ -211,9 +213,9 @@ def aggregate_cv_results(fold_results):
 
 	# Agrega as informações em média, desvio padrão e soma dos resultados
 	return {
-		'accuracy_cv': float(np.mean(accuracies)),
+		'accuracy_val': float(np.mean(accuracies)),
 		'accuracy_std': float(np.std(accuracies)),
-		'loss_cv': float(np.mean(losses)),
+		'loss': float(np.mean(losses)),
 		'loss_std': float(np.std(losses)),
 		'train_time': float(sum(result['train_time'] for result in fold_results))
 	}
