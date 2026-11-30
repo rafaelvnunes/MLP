@@ -618,7 +618,7 @@ def main():
 	best_decay = results_fase6[0]["params"]["lr_decay"]
 
 	# Verifica se é melhor utilizar ou não o decaimento da taxa de aprendizado
-	better_without_decay = results_fase5[0]['params']['accuracy_val'] > results_fase6[0]['params']['accuracy_val']
+	better_without_decay = results_fase5[0]['accuracy_val'] > results_fase6[0]['accuracy_val']
 	otimizador = 'sgd' if better_without_decay else 'sgd_decay'
 
 	# Construção da arquitetura final com os hiper parâmetros com melhores resultados
