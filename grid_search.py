@@ -275,7 +275,7 @@ def main():
 		"f_y": bipolar_sigmoid,
 		"f_y_der": bipolar_sigmoid_der,
 		"f_loss": mse,
-		"epochs": 100,
+		"epochs": 200,
 		"patience": 20,
 	}
 
