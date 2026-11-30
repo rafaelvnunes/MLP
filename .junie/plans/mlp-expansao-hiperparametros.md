@@ -9,9 +9,10 @@ sessionId: session-261123-014735-124u
 ### ✓ Step 3: Hold-out e Validação Cruzada
 ### ✓ Step 4: Busca de Hiperparâmetros
 ### ✓ Step 5: Atualizar main() com exemplo integrado
+### ✓ Step 6: Testes diretos sem divisão em main()
 
 ### Objetivo
-Expandir o MLP em `mlp-numpy.py` com quatro capacidades:
+Expandir o MLP em `mlp_numpy.py` com quatro capacidades:
 1. **Busca de hiperparâmetros** — explorar combinações de learning rate, momentum, épocas, paciência, função de ativação, perda, otimizador e tamanho da camada escondida
 2. **Otimizador SGD com Decay** — além do SGD com momentum, adicionar SGD com decay de learning rate
 3. **Funções de perda alternativas** — além do MSE, adicionar Cross-Entropy e MAE
@@ -20,17 +21,17 @@ Expandir o MLP em `mlp-numpy.py` com quatro capacidades:
 ### Padrões Mantidos
 - Terminologia Fausset (buffers para bias, sem vetor de bias)
 - Treinamento online (amostra por amostra)
-- Arquivo único `mlp-numpy.py`, foco em velocidade
+- Arquivo único `mlp_numpy.py`, foco em velocidade
 - Funções de ativação como callbacks (padrão já existente)
 
 # Design Técnico
 
 ### Implementação Atual
-O `mlp-numpy.py` (266 linhas) contém:
+O arquivo `mlp_numpy.py` contém:
 - Classe `MLP` com `feedforward()`, `backpropagation()`, `weights_update()`, `train()`, `test()`, `loss_function()` (MSE), `early_stop()`
 - 6 funções de ativação + derivadas: bipolar_sigmoid, relu, softsign, swish, tanh, tanhshrink
 - Leitura de dados: CSV, TXT, NPY
-- `main()` com 3 cenários: XOR, Fausett (7 classes), Caracteres Completo (26 classes)
+- `main()` com testes diretos de portas lógicas e das variantes de caracteres Fausett, sem divisão dos dados
 
 ### Alterações Propostas
 
@@ -55,20 +56,20 @@ O `mlp-numpy.py` (266 linhas) contém:
 - `random_search(mlp_template, param_ranges, n_iter=50, ...)` — amostragem aleatória
 - Retornam lista ordenada de resultados: `{params, accuracy, loss, time}`
 
+**5. Testes diretos na `main()`**
+- Importar `read_csv` de `file_loader.py` dentro de `main()`
+- Treinar e avaliar os três CSVs de portas lógicas e as três variantes Fausett usando todas as amostras
+- Não usar hold-out, splitting ou validação cruzada nesse fluxo; apresentar acertos e acurácia no próprio conjunto
+
 ### Diagrama de Arquitetura
 
 ```mermaid
 graph LR
-A[main] --> B[split_train_test]
-B --> C[grid_search / random_search]
-C --> D[MLP.__init__]
-D --> E[optimizer: SGD/SGD com Decay]
-D --> F[loss: MSE/Cross-Entropy/MAE]
-D --> G[activation: sigmoid/tanh/relu/...]
-C --> H[train com validação]
-H --> I[early_stop]
-H --> J[cross_validate k-fold]
-I --> K[restaura melhores pesos]
+A[main] --> B[file_loader.read_csv]
+B --> C[CSVs de portas lógicas e Fausett]
+C --> D[treino no conjunto completo]
+D --> E[MLP.test por amostra]
+E --> F[acertos e acurácia]
 ```
 
 ### Riscos
